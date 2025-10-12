@@ -16,6 +16,8 @@ Route::get('/login', [LoginController::class,'show'])->name('login.show');
 Route::post('/login', [LoginController::class,'authenticate'])->name('login');
 Route::post('/logout', [LoginController::class,'logout'])->name('logout');
 
+Route::view('/offline', 'offline')->name('offline');
+
 Route::middleware(['auth'])->group(function(){
     Route::get('/', fn()=>redirect()->route('meters.index'));
     Route::resource('meters', MeterController::class);
