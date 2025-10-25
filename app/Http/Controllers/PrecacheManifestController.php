@@ -30,7 +30,7 @@ class PrecacheManifestController extends Controller
         ];
 
         if (app()->environment('local')) {
-            $shell[] = 'https://field-logger.test:5173/resources/css/app.css';
+            // $shell[] = 'https://field-logger.test:5173/resources/css/app.css';
             $shell[] = 'https://field-logger.test:5173/resources/js/app.js';
         }
 
