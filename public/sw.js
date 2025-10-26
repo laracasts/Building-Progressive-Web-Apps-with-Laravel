@@ -1,6 +1,8 @@
 const PRECACHE_ENDPOINT = '/precache-manifest.json';
 const CACHE_PREFIX = 'app-shell-';
 const META_CACHE = 'meta-precache';
+const PAGE_CACHE = 'PAGE_CACHE';
+const IMAGE_PLACEHOLDER = '/images/placeholder.svg';
 
 async function cacheFirst({request, shellName}) {
     const cache = await caches.open(shellName);
@@ -82,6 +84,16 @@ function isStaticAsset(url) {
 async function staleWithRevalidate({request, shellName}) {
     const cache = await caches.open(shellName);
     const cached = await cache.match(request);
+
+    if (request.destination === 'image') {
+        try {
+            return await fetch(request);
+        } catch {
+            return await cache.match(IMAGE_PLACEHOLDER)
+                ?? new Response('Offline', {status: 503});
+        }
+    }
+
     
     const response = await fetch(request)
         .then((res) => {
@@ -127,9 +139,19 @@ self.addEventListener('fetch', e => {
     
     if (request.mode === 'navigate') {
         e.respondWith((async () => {
+            const cache = await caches.open(PAGE_CACHE);
             try {
-                return await fetch(request);
+                const res = await fetch(request);
+
+                if (res.ok && request.url.startsWith(self.location.origin)) {
+                    cache.put(request, res.clone()).catch(() => {});
+                }
+
+                return res;
             } catch {
+                const cachedPage = await cache.match(request);
+                if (cachedPage) return cachedPage;
+
                 return (await caches.match('/offline')) ??
                     new Response('Offline', {status: 503})
             }

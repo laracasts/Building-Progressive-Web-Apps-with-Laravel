@@ -1,8 +1,15 @@
 <x-layout :title="$meter->name">
-  <div class="space-y-2">
-    <div><span class="opacity-60">Code:</span> {{ $meter->code }}</div>
-    <div><span class="opacity-60">Unit:</span> {{ $meter->unit }}</div>
-    <div><span class="opacity-60">Location:</span> {{ $meter->location_lat ?? '—' }}, {{ $meter->location_lng ?? '—' }}</div>
+  <div class="flex space-y-2 justify-between">
+    <div>
+      <div><span class="opacity-60">Code:</span> {{ $meter->code }}</div>
+      <div><span class="opacity-60">Unit:</span> {{ $meter->unit }}</div>
+      <div><span class="opacity-60">Location:</span> {{ $meter->location_lat ?? '—' }}, {{ $meter->location_lng ?? '—' }}</div>
+  
+    </div>
+    <img src="{{ asset('images/meter-' . $meter->id . '.png') }}"
+      width="64" height="64"
+        class="object-contain block"
+    />
   </div>
 
   <hr class="my-4 border-white/10">
