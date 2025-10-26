@@ -2,6 +2,26 @@ const PRECACHE_ENDPOINT = '/precache-manifest.json';
 const CACHE_PREFIX = 'app-shell-';
 const META_CACHE = 'meta-precache';
 
+async function cacheFirst({request, shellName}) {
+    const cache = await caches.open(shellName);
+    const cached = await cache.match(request);
+
+    if (cached) return cached;
+
+    try {
+        const res = await fetch(request);
+
+        if ((res.ok && (res.type === 'basic' || res.type === 'cors'))
+            || request.url.endsWith('app.css')) {
+            cache.put(request, res.clone()).catch(() => {});
+        }
+
+        return res;
+    } catch {
+        return new Response('Offline', {status: 503});
+    }
+}
+
 async function deleteOldShellCaches(keepName) {
     const keys = await caches.keys();
 
@@ -59,6 +79,23 @@ function isStaticAsset(url) {
     );
 }
 
+async function staleWithRevalidate({request, shellName}) {
+    const cache = await caches.open(shellName);
+    const cached = await cache.match(request);
+    
+    const response = await fetch(request)
+        .then((res) => {
+            if ((res.ok && (res.type === 'basic' || res.type === 'cors'))
+                || request.url.endsWith('app.css')) {
+                cache.put(request, res.clone()).catch(() => {});
+            }
+            return res;
+        })
+        .catch(() => null);
+
+    return cached || response || new Response('Offline', {status: 503});
+}
+
 self.addEventListener('install', e => {
     e.waitUntil((async () => {
         const {version, urls} = await getCurrentVersionAndUrls();
@@ -112,20 +149,8 @@ self.addEventListener('fetch', e => {
                 }
             }
 
-            const cache = await caches.open(shellName);
-            const cached = await cache.match(request);
-
-            const response = await fetch(request)
-                .then((res) => {
-                    if ((res.ok && (res.type === 'basic' || res.type === 'cors'))
-                        || request.url.endsWith('app.css')) {
-                        cache.put(request, res.clone()).catch(() => {});
-                    }
-                    return res;
-                })
-                .catch(() => null);
-
-            return cached || response || new Response('Offline', {status: 503});
+            return await staleWithRevalidate({request, shellName});
+            // return await cacheFirst({request, shellName});
         })());
     }
 });
