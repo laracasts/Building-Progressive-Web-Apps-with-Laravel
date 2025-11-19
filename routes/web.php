@@ -21,6 +21,10 @@ Route::post('/logout', [LoginController::class,'logout'])->name('logout');
 
 Route::view('/offline', 'offline')->name('offline');
 
+Route::get('/health', function() {
+    return response()->noContent();
+});
+
 Route::middleware(['auth'])->group(function(){
     Route::get('/', fn()=>redirect()->route('meters.index'));
     Route::resource('meters', MeterController::class);
