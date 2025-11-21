@@ -22,7 +22,11 @@
       <button class="px-3 py-2 rounded-md bg-white/10 hover:bg-white/20">Logout</button>
     </form>
   </header>
+
   <x-online-status />
+
+  <x-notification-banner />
+
   <main class="p-4">
     @if(session('status'))
       <div class="mb-4 p-2 rounded-md bg-emerald-700/30 border border-emerald-700">{{ session('status') }}</div>
