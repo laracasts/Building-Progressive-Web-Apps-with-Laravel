@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\MeterController;
 use App\Http\Controllers\PrecacheManifestController;
+use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\PwaManifestController;
 use App\Http\Controllers\ReadingController;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +27,12 @@ Route::get('/health', function() {
 });
 
 Route::middleware(['auth'])->group(function(){
+    
+    Route::post('/push-subscriptions', [PushSubscriptionController::class, 'store'])
+        ->name('push-subscriptions.store');
+    Route::delete('/push-subscriptions', [PushSubscriptionController::class, 'destroy'])
+        ->name('push-subscriptions.destroy');
+    
     Route::get('/', fn()=>redirect()->route('meters.index'));
     Route::resource('meters', MeterController::class);
     Route::post('meters/{meter}/readings', [ReadingController::class, 'store'])->name('meters.readings.store');
