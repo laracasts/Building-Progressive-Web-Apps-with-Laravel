@@ -6,6 +6,7 @@ use App\Http\Controllers\PrecacheManifestController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\PwaManifestController;
 use App\Http\Controllers\ReadingController;
+use App\Http\Controllers\TestPushController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -28,6 +29,9 @@ Route::get('/health', function() {
 
 Route::middleware(['auth'])->group(function(){
     
+    Route::get('/test-push', TestPushController::class)
+        ->name('test-push');
+
     Route::post('/push-subscriptions', [PushSubscriptionController::class, 'store'])
         ->name('push-subscriptions.store');
     Route::delete('/push-subscriptions', [PushSubscriptionController::class, 'destroy'])

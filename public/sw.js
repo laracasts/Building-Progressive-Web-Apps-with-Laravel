@@ -176,3 +176,28 @@ self.addEventListener('fetch', e => {
         })());
     }
 });
+
+self.addEventListener('push', e => {
+    let data = {};
+
+    if (e.data) {
+        try {
+            data = e.data.json();
+        } catch (error) {
+            data = {
+                title: 'Field Logger',
+                body: e.data.text()
+            };
+        }
+    }
+
+    const title = data.title;
+    const options = {
+        body: data.body,
+        icon: '/icons/field_logger_192.png',
+    };
+    
+    e.waitUntil(
+        self.registration.showNotification(title, options)
+    );
+});
