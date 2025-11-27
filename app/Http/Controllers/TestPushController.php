@@ -24,6 +24,7 @@ class TestPushController extends Controller
         $notifier->sendToUser($user, [
             'title' => 'Field Logger Push Notification Test',
             'body' => 'This is a test push notification',
+            'url' => 'https://field-logger.test/meters/2',
         ]);
     }
 }

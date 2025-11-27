@@ -195,9 +195,33 @@ self.addEventListener('push', e => {
     const options = {
         body: data.body,
         icon: '/icons/field_logger_192.png',
+        data: {
+            url: data.url,
+        }
     };
     
     e.waitUntil(
         self.registration.showNotification(title, options)
+    );
+});
+
+self.addEventListener('notificationclick', e => {
+    e.notification.close();
+
+    const url = e.notification.data?.url || '/';
+
+    e.waitUntil(
+        clients.matchAll({type: 'window', includeUncontrolled: true})
+            .then(clientList => {
+                for (const client of clientList) {
+                    if (client.url.includes(url) && 'focus' in client) {
+                        return client.focus();
+                    }
+                }
+
+                if (clients.openWindow) {
+                    return clients.openWindow(url);
+                }
+            })
     );
 });
