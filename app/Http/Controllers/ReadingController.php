@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\BroadcastPushNotification;
 use App\Models\Meter;
 use App\Models\Reading;
 use Illuminate\Http\Request;
@@ -34,6 +35,14 @@ class ReadingController extends Controller
         ]);
 
         $reading->update($data);
+
+        $payload = [
+            'title' => 'Meter Reading Updated',
+            'body' => "{$meter->name} reading was updated to {$reading->value}",
+            'url' => route('meters.show', ['meter' => $meter])
+        ];
+
+        BroadcastPushNotification::dispatch($payload);
 
         return redirect()->route('meters.show', $meter)->with('status','Reading updated');
     }

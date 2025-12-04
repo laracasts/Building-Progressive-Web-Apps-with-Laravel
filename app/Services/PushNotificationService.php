@@ -23,6 +23,26 @@ class PushNotificationService {
     public function sendToUser(User $user, array $payload) {
         $subscriptions = $user->pushSubscriptions;
 
+        $this->queueForSubscriptions($subscriptions, $payload);
+    }
+
+    public function sendToAllSubscribers(array $payload, ?callable $scope = null) {
+        $query = PushSubscription::query();
+
+        if ($scope) {
+            $scope($query);
+        }
+
+        $query->chunkById(100, function($subscriptions) use ($payload) {
+            if ($subscriptions->isEmpty()) {
+                return;
+            }
+
+            $this->queueForSubscriptions($subscriptions, $payload);
+        });
+    }
+
+    protected function queueForSubscriptions(iterable $subscriptions, array $payload) {
         foreach ($subscriptions as $subscription) {
             $webPushSubscription = WebPushSubscription::create([
                 'endpoint' => $subscription->endpoint,
