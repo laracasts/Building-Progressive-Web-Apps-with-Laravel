@@ -1,5 +1,7 @@
 import './bootstrap';
 import './components/notification-banner.js';
+import './components/push-unsubscribe.js';
+
 
 document.addEventListener('alpine:init', () => {
     Alpine.store('net', {
