@@ -1,3 +1,5 @@
+import {processOutbox} from './pwa/outbox-processor.js';
+
 const PRECACHE_ENDPOINT = '/precache-manifest.json';
 const CACHE_PREFIX = 'app-shell-';
 const META_CACHE = 'meta-precache';
@@ -225,3 +227,11 @@ self.addEventListener('notificationclick', e => {
             })
     );
 });
+
+self.addEventListener('sync', (e) => {
+    if (e.tag === 'sync-outbox') {
+        console.log('[SW] sync event fired');
+
+        e.waitUntil(processOutbox());
+    }
+})

@@ -16,10 +16,10 @@ function openDb() {
 
                 store.createIndex('createdAt', 'createdAt', {unique: false});
             }
-
-            request.onsuccess = () => resolve(request.result);
-            request.onerror = () => reject(request.error);
         };
+
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
     });
 }
 
