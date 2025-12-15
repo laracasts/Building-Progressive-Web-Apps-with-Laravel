@@ -5,6 +5,7 @@ use App\Http\Controllers\MeterController;
 use App\Http\Controllers\PrecacheManifestController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\PwaManifestController;
+use App\Http\Controllers\PwaTokenController;
 use App\Http\Controllers\ReadingController;
 use App\Http\Controllers\TestPushController;
 use Illuminate\Support\Facades\Route;
@@ -29,6 +30,9 @@ Route::get('/health', function() {
 
 Route::middleware(['auth'])->group(function(){
     
+    Route::post('/pwa/token', PwaTokenController::class)
+        ->name('pwa.token');
+
     Route::get('/test-push', TestPushController::class)
         ->name('test-push');
 

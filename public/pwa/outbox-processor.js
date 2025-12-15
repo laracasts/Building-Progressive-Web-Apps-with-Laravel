@@ -19,11 +19,15 @@ export async function processOutbox({dryRun = false} = {}) {
         }
 
         try {
-            const respose = await fetch(item.endpoint, {
+            const urlObj = new URL(item.endpoint);
+            urlObj.pathname = `/api${urlObj.pathname}`;
+            
+            const response = await fetch(urlObj.href, {
                 method: item.method,
                 headers: {
                     'Content-Type': 'application/json',
                     'Accept': 'application/json',
+                    'Authorization': `Bearer ${item.token}`
                 },
                 body: JSON.stringify(item.payload)
             });

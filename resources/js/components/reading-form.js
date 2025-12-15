@@ -1,4 +1,5 @@
 import {saveToOutbox} from '../storage/outbox.js';
+import { ensurePwaToken } from '../storage/pwa-storage.js';
 
 async function registerSync() {
     if ('serviceWorker' in navigator && 'SyncManager' in window) {
@@ -28,6 +29,13 @@ document.addEventListener('alpine:init', () => {
                 }
 
                 e.preventDefault();
+
+                const token = await ensurePwaToken();
+                if (!token) {
+                    console.warn('No token available.');
+                    return;
+                }
+
                 const formData = new FormData(this.$el);
                 const payload = {
                     value: formData.get('value'),
@@ -40,6 +48,7 @@ document.addEventListener('alpine:init', () => {
                     endpoint: this.$el.action,
                     method: this.$el._method?.value ?? this.$el.method,
                     payload,
+                    token,
                     createdAt: new Date().toISOString()
                 };
 
